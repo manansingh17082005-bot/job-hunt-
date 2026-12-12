@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#090d18">
+    <title>JOBHUNT AI | Career Intelligence</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+    <div class="brand">
+        <div class="brand-icon">J</div>
+        <div>
+            <h1>JOBHUNT <span>AI</span></h1>
+            <small>CAREER INTELLIGENCE PLATFORM</small>
+        </div>
+    </div>
+    <div class="header-right">
+        <span class="live-indicator"></span>
+        <span>Career workspace</span>
+        <div class="avatar">M</div>
+    </div>
+</header>
+
+<main class="container">
+
+    <section class="welcome">
+        <div>
+            <p class="eyebrow">YOUR CAREER JOURNEY STARTS HERE</p>
+            <h2>Welcome back, Manan<span>.</span></h2>
+            <p>Discover opportunities. Match your skills. Build your future.</p>
+        </div>
+        <button id="findJobsBtn" class="primary-btn">
+            <span>âŒ•</span> Discover Jobs
+        </button>
+    </section>
+
+    <section class="stats-grid">
+        <article class="stat-card">
+            <span class="stat-icon">â–¤</span>
+            <p>Jobs discovered</p>
+            <h3 id="discoveredCount">0</h3>
+            <small>Relevant opportunities</small>
+        </article>
+        <article class="stat-card">
+            <span class="stat-icon">â—ˆ</span>
+            <p>Saved jobs</p>
+            <h3 id="savedCount">0</h3>
+            <small>Your shortlist</small>
+        </article>
+        <article class="stat-card">
+            <span class="stat-icon">âž¤</span>
+            <p>Applications</p>
+            <h3 id="appliedCount">0</h3>
+            <small>Marked as applied</small>
+        </article>
+        <article class="stat-card">
+            <span class="stat-icon">âœ¦</span>
+            <p>Interviews</p>
+            <h3 id="interviewCount">0</h3>
+            <small>Interview stage</small>
+        </article>
+    </section>
+
+    <section class="profile-panel">
+        <div>
+            <p class="eyebrow">YOUR PROFESSIONAL PROFILE</p>
+            <h3>Manan Singh</h3>
+            <p>MIS Â· Data Analytics Â· Finance Â· AI Operations</p>
+        </div>
+        <div class="skill-tags">
+            <span>Advanced Excel</span>
+            <span>Google Sheets</span>
+            <span>Power BI</span>
+            <span>SQL</span>
+            <span>Accounting</span>
+            <span>Automation</span>
+        </div>
+    </section>
+
+    <!-- RESUME ANALYZER -->
+    <section class="resume-section">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">AI CAREER ASSISTANT</p>
+                <h2>Resume Analyzer</h2>
+                <p>Upload your resume and discover how to improve it.</p>
+            </div>
+            <span class="feed-status">AI Analysis</span>
+        </div>
+
+        <div class="resume-upload-card">
+            <div class="resume-upload-icon">ðŸ“„</div>
+
+            <h3>Upload your resume</h3>
+            <p>Choose your PDF resume to begin the analysis.</p>
+
+            <label for="targetJobInput" style="display:block;margin:12px 0 6px;">Target role (optional)</label>
+<input id="targetJobInput" type="text" placeholder="e.g. MIS Executive or Data Analyst" style="display:block;max-width:100%;width:min(520px,100%);margin:0 auto 12px;padding:12px;border-radius:8px;background:#090d18;color:#f4f6fc;border:1px solid #263248;">
+<input
+                type="file"
+                id="resumeFile"
+                accept=".pdf,application/pdf"
+            >
+
+            <button id="analyzeResumeBtn" class="primary-btn">
+                Analyze My Resume
+            </button>
+
+            <p id="resumeStatus" class="muted">
+                PDF files only.
+            </p>
+        </div>
+
+        <div id="resumeResults" class="resume-results"></div>\n        <div id="aiReviewResult" class="resume-result-card" style="display:none;margin-top:18px;white-space:pre-wrap;line-height:1.7;"></div>
+    </section>
+    <!-- END RESUME ANALYZER -->
+
+  <section class="jobs-section">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">OPPORTUNITY DISCOVERY</p>
+                <h2>Explore opportunities</h2>
+                <p>Find roles that align with your skills and experience.</p>
+            </div>
+            <span class="feed-status" id="feedStatus">Waiting for search</span>
+        </div>
+
+        <div class="filters">
+            <input id="searchInput" type="search"
+                placeholder="Search job title, company or skill...">
+
+            <select id="regionFilter">
+                <option value="all">All locations</option>
+                <option value="remote">Remote only</option>
+            </select>
+
+            <select id="sortFilter">
+                <option value="match">Best match</option>
+                <option value="title">Job title</option>
+            </select>
+        </div>
+
+        <div class="results-heading">
+            <h3>Recommended jobs</h3>
+            <span id="resultsCount">0 opportunities</span>
+        </div>
+
+        <div id="jobList" class="job-list">
+            <div class="empty-state">
+                <div class="empty-icon">âŒ•</div>
+                <h3>Your next opportunity is waiting.</h3>
+                <p>Click Discover Jobs to find matching opportunities.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="tracker-section">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">APPLICATION MANAGEMENT</p>
+                <h2>Your application tracker</h2>
+                <p>Keep track of jobs you've saved and applied to.</p>
+            </div>
+        </div>
+        <div id="trackerList" class="tracker-list">
+            <p class="muted">Your tracked applications will appear here.</p>
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    <strong>JOBHUNT AI</strong>
+    <p>Built to make your next career move smarter. Â© 2026</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
+
+==============================
