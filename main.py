@@ -1,5 +1,6 @@
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, UploadFile, File, HTTPException
+from fastapi import FastAPI, UploadFile, File, HTTPException, Request
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 
 from resume_analyzer import extract_resume_text, analyze_resume
@@ -20,7 +21,27 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="JOBHUNT AI", description="Your Personal AI Job Discovery Assistant", version="3.1.0", lifespan=lifespan)
 
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["null"],
+    allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$",
+    allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Content-Type"],
+)
+
+
+@app.middleware("http")
+async def restrict_to_local_clients(request: Request, call_next):
+    """Keep this local-first application API inaccessible to remote clients."""
+    import ipaddress
+    host = request.client.host if request.client else ""
+    try:
+        is_local = ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        is_local = host == "localhost"
+    if not is_local:
+        return JSONResponse(status_code=403, content={"detail": "JOBHUNT AI is configured for local-machine use only."})
+    return await call_next(request)
 
 @app.get("/")
 def home():
