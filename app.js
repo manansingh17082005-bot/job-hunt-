@@ -230,11 +230,17 @@ analyzeResumeBtn.addEventListener("click", async () => {
 });
 
 (async function init() {
+    updateStats();
+
+    // Load the tracker and job feed independently. A tracker/API error
+    // must not prevent the dashboard from attempting job discovery.
     try {
         await loadApplications();
-        await fetchJobs();
     } catch (error) {
-        console.warn(error);
-        updateStats();
+        console.warn("Application tracker could not be loaded:", error);
+        document.getElementById("trackerList").innerHTML =
+            '<p class="muted">Tracker unavailable. Check that the JOBHUNT AI backend is running.</p>';
     }
+
+    await fetchJobs();
 })();
