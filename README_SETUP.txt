@@ -23,7 +23,11 @@ The dashboard is a local-first development app. It is not a cloud service.
 6. Open Index.html in your browser.
    The dashboard connects to http://127.0.0.1:8000.
 
-7. Check the backend:
+7. Run the offline regression tests from the project root:
+   py -m unittest discover -s tests -v
+   These tests do not call external job feeds or send email.
+
+8. Check the backend:
    http://127.0.0.1:8000/health
    API documentation: http://127.0.0.1:8000/docs
 
