@@ -1,3 +1,11 @@
+"""Profile-aware job matching for JOBHUNT AI.
+
+Match job titles/categories to the user's target role families, then use skills
+from the description to rank relevant listings. Description keywords alone
+never make an unrelated job qualify.
+"""
+import re
+
 ROLE_KEYWORDS = [
     "mis analyst", "mis executive", "mis", "data analyst", "business analyst",
     "financial analyst", "finance analyst", "financial data analyst",
@@ -7,32 +15,130 @@ ROLE_KEYWORDS = [
     "ai operations", "ai operations associate", "reporting analyst",
     "reporting executive", "business operations analyst"
 ]
+
 SKILL_KEYWORDS = [
     "excel", "advanced excel", "google sheets", "power bi", "sql",
     "data analysis", "data cleaning", "dashboard", "reporting",
     "accounting", "bookkeeping", "gst", "tds", "invoice",
     "financial reporting", "crm", "automation", "artificial intelligence", "ai tools"
 ]
-SENIOR_TITLE_WORDS = ["senior", "director", "principal", "staff engineer", "head of",
-                      "vice president", "vp ", "chief ", "lead engineer", "engineering manager"]
+
+SENIOR_TITLE_WORDS = [
+    "senior", "director", "principal", "staff", "head of",
+    "vice president", "vp", "chief", "lead", "engineering manager"
+]
+
+# Broader title equivalents for the exact roles selected in the dashboard.
+# These are intentionally title/category patterns, not description keywords.
+ROLE_FAMILIES = {
+    "mis": (
+        "mis", "management information", "reporting analyst",
+        "reporting executive", "business reporting", "data reporting"
+    ),
+    "data analyst": (
+        "data analyst", "business analyst", "bi analyst",
+        "business intelligence analyst", "analytics analyst",
+        "reporting analyst", "data analytics associate",
+        "data analyst associate"
+    ),
+    "mis analyst": (
+        "mis", "management information", "reporting analyst",
+        "reporting executive", "business reporting", "data reporting"
+    ),
+    "mis executive": (
+        "mis", "management information", "reporting analyst",
+        "reporting executive", "business reporting", "data reporting"
+    ),
+    "accounts executive": (
+        "accounts", "accounting", "accountant", "bookkeeper",
+        "finance executive", "finance associate", "accounts payable",
+        "accounts receivable", "billing executive"
+    ),
+    "accounting executive": (
+        "accounts", "accounting", "accountant", "bookkeeper",
+        "finance executive", "finance associate", "accounts payable",
+        "accounts receivable", "billing executive"
+    ),
+    "ai operations associate": (
+        "ai operations", "ai ops", "automation operations",
+        "ai support", "ai operations associate"
+    ),
+    "ai operations": (
+        "ai operations", "ai ops", "automation operations",
+        "ai support", "ai operations associate"
+    ),
+    "business analyst": (
+        "business analyst", "business operations analyst",
+        "operations analyst", "process analyst"
+    ),
+    "financial analyst": (
+        "financial analyst", "finance analyst", "financial data analyst"
+    ),
+    "finance analyst": (
+        "financial analyst", "finance analyst", "financial data analyst"
+    ),
+    "finance executive": (
+        "finance executive", "finance associate", "accounts executive",
+        "accounting executive", "accountant"
+    ),
+    "finance associate": (
+        "finance associate", "finance executive", "accounts executive",
+        "accounting executive", "accountant"
+    ),
+    "accounts assistant": (
+        "accounts assistant", "accounting assistant", "junior accountant",
+        "accountant", "bookkeeper"
+    ),
+}
+
+
+def _contains_phrase(text, phrase):
+    """Match a phrase on word boundaries, including punctuation separators."""
+    phrase = re.escape(phrase.lower()).replace(r"\ ", r"\s+")
+    return re.search(r"(?<![a-z0-9])" + phrase + r"(?![a-z0-9])", text) is not None
+
+
+def _is_senior(title_text):
+    return any(_contains_phrase(title_text, word) for word in SENIOR_TITLE_WORDS)
+
+
+def _role_patterns(preferred_roles):
+    roles = [str(role).strip().lower() for role in (preferred_roles or ROLE_KEYWORDS) if str(role).strip()]
+    patterns = set()
+    for role in roles:
+        patterns.add(role)
+        patterns.update(ROLE_FAMILIES.get(role, ()))
+    return sorted(patterns, key=len, reverse=True)
+
 
 def calculate_match(title, description, category="", preferred_roles=None, preferred_skills=None):
     title_text = (title or "").lower()
     category_text = (category or "").lower()
     description_text = (description or "").lower()
-    if any(word in title_text for word in SENIOR_TITLE_WORDS):
+
+    # Exclude clearly senior vacancies before considering any skill matches.
+    if _is_senior(title_text):
         return 0, []
-    roles = [x.lower() for x in (preferred_roles or ROLE_KEYWORDS)]
-    skills = [x.lower() for x in (preferred_skills or SKILL_KEYWORDS)]
+
     role_text = title_text + " " + category_text
-    matched_roles = [role for role in roles if role in role_text]
+    matched_roles = [
+        pattern for pattern in _role_patterns(preferred_roles)
+        if _contains_phrase(role_text, pattern)
+    ]
     if not matched_roles:
         return 0, []
-    full_text = title_text + " " + description_text
-    matched_skills = [skill for skill in skills if skill in full_text]
-    score = 50 + min(45, len(matched_skills) * 7)
-    junior_terms = ["junior", "entry level", "entry-level", "graduate", "associate",
-                    "assistant", "0-2 years", "1-2 years"]
-    if any(term in title_text or term in description_text for term in junior_terms):
+
+    skills = [str(skill).strip().lower() for skill in (preferred_skills or SKILL_KEYWORDS) if str(skill).strip()]
+    full_text = title_text + " " + category_text + " " + description_text
+    matched_skills = [skill for skill in skills if _contains_phrase(full_text, skill)]
+
+    # A title/category role match establishes relevance; profile skills rank it.
+    score = 50 + min(45, len(set(matched_skills)) * 7)
+    junior_terms = [
+        "junior", "entry level", "entry-level", "graduate",
+        "associate", "assistant", "0-2 years", "1-2 years"
+    ]
+    if any(_contains_phrase(title_text, term) for term in junior_terms):
         score += 5
+
     return min(score, 100), matched_skills
