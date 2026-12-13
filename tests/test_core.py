@@ -43,7 +43,7 @@ class MatchingTests(unittest.TestCase):
 
 class JobNormalizationTests(unittest.TestCase):
     def test_clean_collapses_whitespace_and_limits_length(self):
-        self.assertEqual(_clean("  Data\\n  Analyst  "), "Data Analyst")
+        self.assertEqual(_clean("  Data\n  Analyst  "), "Data Analyst")
         self.assertEqual(_clean("abcdef", limit=3), "abc")
 
     def test_job_is_normalized_and_scored(self):
