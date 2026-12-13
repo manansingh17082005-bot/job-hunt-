@@ -120,8 +120,9 @@ async function fetchJobs() {
         if (!response.ok) throw new Error(`Job search failed (${response.status})`);
         const data = await response.json();
         allJobs = Array.isArray(data.jobs) ? data.jobs : [];
-        document.getElementById("feedStatus").textContent =
-            allJobs.length ? `${allJobs.length} live-feed results` : "No matching jobs";
+        const sources = data.sources_checked || [];
+        document.getElementById("feedStatus").textContent = allJobs.length + " matches · " + sources.length + " sources checked";
+        document.getElementById("feedStatus").title = sources.length ? "Sources: " + sources.join(", ") : "No job sources responded.";
         renderJobs();
         updateStats();
         if (data.source_errors?.length) console.warn("Job feed errors:", data.source_errors);
@@ -135,8 +136,18 @@ async function fetchJobs() {
     }
 }
 
+const savedRoles = localStorage.getItem("jobhunt_preferred_roles");
+const savedSkills = localStorage.getItem("jobhunt_preferred_skills");
+if (savedRoles && document.getElementById("preferredRoles")) document.getElementById("preferredRoles").value = savedRoles;
+if (savedSkills && document.getElementById("preferredSkills")) document.getElementById("preferredSkills").value = savedSkills;
+document.getElementById("preferredRoles")?.addEventListener("change", event => localStorage.setItem("jobhunt_preferred_roles", event.target.value));
+document.getElementById("preferredSkills")?.addEventListener("change", event => localStorage.setItem("jobhunt_preferred_skills", event.target.value));
 findJobsBtn.addEventListener("click", fetchJobs);
-document.getElementById("savePreferencesBtn")?.addEventListener("click", fetchJobs);
+document.getElementById("savePreferencesBtn")?.addEventListener("click", () => {
+    localStorage.setItem("jobhunt_preferred_roles", document.getElementById("preferredRoles")?.value || "");
+    localStorage.setItem("jobhunt_preferred_skills", document.getElementById("preferredSkills")?.value || "");
+    fetchJobs();
+});
 searchInput.addEventListener("input", renderJobs);
 regionFilter.addEventListener("change", renderJobs);
 sortFilter.addEventListener("change", renderJobs);
@@ -243,7 +254,20 @@ analyzeResumeBtn.addEventListener("click", async () => {
         aiReviewResult.textContent = data.ai_review || "No AI review was returned.";
         aiReviewResult.style.display = "block";
         aiReviewResult.innerHTML = `<h3>AI Resume Review</h3><div style="white-space:pre-wrap;margin-top:12px;">${escapeHTML(data.ai_review || "No AI review returned.")}</div>`;
-        resumeStatus.textContent = data.ai_available ? "Resume analysis completed." : "Basic analysis completed; check Ollama is running for AI feedback.";
+        const extractedSkills = Array.isArray(a.skills_found) ? a.skills_found : [];
+        if (extractedSkills.length) {
+            const skillsInput = document.getElementById("preferredSkills");
+            if (skillsInput) {
+                skillsInput.value = extractedSkills.join(", ");
+                localStorage.setItem("jobhunt_preferred_skills", skillsInput.value);
+            }
+            resumeStatus.textContent = "Resume analyzed. Searching jobs using your extracted skills...";
+            await fetchJobs();
+        } else {
+            resumeStatus.textContent = data.ai_available
+                ? "Resume analysis completed. No recognized skills were extracted for job matching."
+                : "Basic analysis completed; check Ollama is running for AI feedback.";
+        }
     } catch (error) {
         resumeStatus.textContent = error.message;
     } finally {
