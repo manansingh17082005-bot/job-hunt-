@@ -1,38 +1,45 @@
-JOBHUNT AI - COMPLETED LOCAL SETUP
+JOBHUNT AI - LOCAL SETUP
 
-1. Keep the folder structure:
-   JOBHUNT_AI_completed/
-     Backend/
-     Frontend/
-     DATA/  (created automatically)
+IMPORTANT: All project files currently live in the repository root.
+There are no separate Backend or Frontend folders.
 
-2. Open PowerShell in Backend:
-   cd "PATH_TO_JOBHUNT_AI_completed\Backend"
+1. Download or clone this repository.
 
-3. Install dependencies:
+2. Open PowerShell in the project folder (the folder containing main.py):
+   cd "C:\PATH\TO\job-hunt-"
+
+3. Install Python dependencies:
    py -m pip install -r requirements.txt
 
-4. Ensure Ollama is installed and the model is available:
+4. Make sure Ollama is installed and the model is available:
    ollama pull llama3.2
+
+   Ollama normally runs in the background on Windows. If it is not running,
+   open a separate PowerShell window and run:
    ollama serve
 
-   If Ollama is already running in the background, do not start a second server.
-
-5. Start the API:
+5. Start the backend from the project root:
    py -m uvicorn main:app --reload
 
-6. Open the frontend:
-   Open Frontend\Index.html in your browser.
-   The frontend calls http://127.0.0.1:8000.
+6. Open the dashboard:
+   Open Index.html in your browser.
+   The dashboard connects to http://127.0.0.1:8000.
 
-7. API documentation:
-   http://127.0.0.1:8000/docs
+7. Check the backend:
+   http://127.0.0.1:8000/health
+   API documentation: http://127.0.0.1:8000/docs
 
-Notes:
-- Application tracker records are stored in DATA\jobhunt.db (SQLite).
-- Job feeds depend on the external Jobicy and Arbeitnow services.
+TROUBLESHOOTING
+- If the dashboard says it cannot connect, keep the backend PowerShell window
+  open and confirm /health returns {"status":"healthy","app":"JOBHUNT AI"}.
+- If using the GitHub Pages copy, the page is only the static frontend.
+  The Python backend and Ollama still need to run on your computer. A public
+  hosted version requires deploying the backend separately and changing the
+  frontend API address to that hosted backend.
+- If the tracker is unavailable, job discovery will still be attempted.
+- Job feeds depend on external Jobicy and Arbeitnow services.
 - Match percentages are heuristic relevance indicators, not hiring probabilities.
-- Resume content score is preliminary, not a verified ATS score.
-- Ollama review is local; if Ollama is stopped, basic PDF analysis may still complete
-  with an error message in the AI review field.
-- This is a local development setup, not a public production deployment.
+- The resume content score is preliminary and is not a verified ATS score.
+- Resume AI feedback requires the local Ollama service and llama3.2 model.
+- The SQLite database is created automatically in the project's DATA folder.
+- This is a local development setup, not a production deployment.
