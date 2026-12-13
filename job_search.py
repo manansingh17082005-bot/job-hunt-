@@ -23,7 +23,7 @@ TIMEOUT = 20
 def _clean(value, limit=1800):
     if value is None:
         return ""
-    return re.sub(r"\\s+", " ", str(value)).strip()[:limit]
+    return re.sub(r"\s+", " ", str(value)).strip()[:limit]
 
 
 def _make_job(source, source_id, title, company, location, category, salary,
