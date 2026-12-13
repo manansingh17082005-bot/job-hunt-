@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 from email.message import EmailMessage
 from urllib.parse import quote
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from database import get_connection
 
 
@@ -16,6 +16,18 @@ class ApprovalCreate(BaseModel):
     company: str = Field(default="", max_length=300)
     destination: str = Field(default="", max_length=1000)
     details: str = Field(default="", max_length=3000)
+
+    @field_validator("destination")
+    @classmethod
+    def validate_destination(cls, value):
+        value = value.strip()
+        if not value:
+            return value
+        from urllib.parse import urlsplit
+        parsed = urlsplit(value)
+        if parsed.scheme not in ("http", "https") or not parsed.netloc:
+            raise ValueError("Destination must be a valid HTTP or HTTPS URL.")
+        return value
 
 
 class ApprovalDecision(BaseModel):
@@ -77,16 +89,20 @@ def create_approval_request(data):
     request_id = secrets.token_hex(12)
     now = datetime.now(timezone.utc)
     expires = now + timedelta(hours=24)
-    notification = _send_notification(data, token)
     with get_connection() as conn:
         conn.execute("""
             INSERT INTO approval_requests
             (id, action, job_title, company, destination, details, status, token_hash,
              expires_at, created_at, notification_status)
-            VALUES (?, ?, ?, ?, ?, ?, 'Pending', ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, 'Pending', ?, ?, ?, 'sending')
         """, (request_id, data.action, data.job_title, data.company, data.destination,
               data.details, hashlib.sha256(token.encode()).hexdigest(),
-              expires.isoformat(), now.isoformat(), notification))
+              expires.isoformat(), now.isoformat()))
+        conn.commit()
+    notification = _send_notification(data, token)
+    with get_connection() as conn:
+        conn.execute("UPDATE approval_requests SET notification_status=? WHERE id=?",
+                     (notification, request_id))
         conn.commit()
     return {"id": request_id, "status": "Pending", "notification_status": notification,
             "expires_at": expires.isoformat()}
@@ -108,17 +124,23 @@ def resolve_approval(token, decision):
     token_hash = hashlib.sha256(token.encode()).hexdigest()
     now = datetime.now(timezone.utc)
     with get_connection() as conn:
+        # Serialize decisions so simultaneous requests cannot consume one token twice.
+        conn.execute("BEGIN IMMEDIATE")
         row = conn.execute("SELECT * FROM approval_requests WHERE token_hash = ?", (token_hash,)).fetchone()
         if row is None or row["status"] != "Pending":
+            conn.rollback()
             raise ValueError("Invalid, expired, or already-used approval link.")
-        if datetime.fromisoformat(row["expires_at"]) < now:
-            conn.execute("UPDATE approval_requests SET status='Expired', token_hash=NULL WHERE id=?", (row["id"],))
+        if datetime.fromisoformat(row["expires_at"]) <= now:
+            conn.execute("UPDATE approval_requests SET status='Expired', token_hash=NULL WHERE id=? AND status='Pending'", (row["id"],))
             conn.commit()
             raise ValueError("This approval link has expired.")
-        conn.execute("""
+        cursor = conn.execute("""
             UPDATE approval_requests SET status=?, token_hash=NULL, resolved_at=?
-            WHERE id=? AND status='Pending'
-        """, (decision, now.isoformat(), row["id"]))
+            WHERE id=? AND status='Pending' AND token_hash=?
+        """, (decision, now.isoformat(), row["id"], token_hash))
+        if cursor.rowcount != 1:
+            conn.rollback()
+            raise ValueError("This approval request has already been resolved.")
         conn.commit()
     return {"id": row["id"], "status": decision,
             "message": "Decision recorded. JOBHUNT AI has not submitted anything; the application still requires a supported submission step."}
