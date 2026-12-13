@@ -118,6 +118,25 @@
     </section>
     <!-- END RESUME ANALYZER -->
 
+    <section class="profile-panel preferences-panel">
+        <div>
+            <p class="eyebrow">MATCHING PREFERENCES</p>
+            <h3>Set your job targets</h3>
+            <p>These filters control live job matching. Edit them whenever your goals change.</p>
+        </div>
+        <div class="preference-fields">
+            <label>Preferred positions<input id="preferredRoles" value="MIS Executive, Data Analyst, MIS Analyst, AI Operations Associate, Accounts Executive" /></label>
+            <label>Skills to match<input id="preferredSkills" value="Excel, Google Sheets, Power BI, SQL, data analysis, reporting, bookkeeping, GST, TDS" /></label>
+            <button id="savePreferencesBtn" class="primary-btn" type="button">Save & refresh matches</button>
+        </div>
+    </section>
+
+    <section class="tracker-section">
+        <div class="section-heading"><div><p class="eyebrow">SAFE APPLICATION WORKFLOW</p><h2>Approval center</h2><p>Review every external action before anything is sent.</p></div><span class="feed-status" id="pendingApprovalCount">0 pending</span></div>
+        <div id="approvalNotice"></div>
+        <div id="approvalList" class="tracker-list"><p class="muted">No approval requests yet.</p></div>
+    </section>
+
   <section class="jobs-section">
         <div class="section-heading">
             <div>
