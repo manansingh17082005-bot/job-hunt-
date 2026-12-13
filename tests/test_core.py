@@ -40,6 +40,40 @@ class MatchingTests(unittest.TestCase):
         self.assertEqual(score, 0)
         self.assertEqual(skills, [])
 
+    def test_data_analyst_role_alias_is_matched(self):
+        score, skills = calculate_match(
+            "Business Intelligence Analyst",
+            "Build dashboards and clean datasets using Excel and SQL.",
+            "Analytics",
+            ["Data Analyst", "MIS Analyst"],
+            ["excel", "sql", "power bi"],
+        )
+        self.assertGreater(score, 0)
+        self.assertIn("excel", skills)
+        self.assertIn("sql", skills)
+
+    def test_accounts_role_alias_is_matched(self):
+        score, skills = calculate_match(
+            "Accounts Payable Associate",
+            "Process invoices and maintain accounting records.",
+            "Finance",
+            ["Accounts Executive"],
+            ["invoice", "accounting"],
+        )
+        self.assertGreater(score, 0)
+        self.assertIn("invoice", skills)
+
+    def test_description_keyword_alone_does_not_match(self):
+        score, skills = calculate_match(
+            "Graphic Designer",
+            "This role requires Excel, SQL, reporting and data analysis.",
+            "Creative",
+            ["Data Analyst", "MIS Executive"],
+            ["excel", "sql"],
+        )
+        self.assertEqual(score, 0)
+        self.assertEqual(skills, [])
+
 
 class JobNormalizationTests(unittest.TestCase):
     def test_clean_collapses_whitespace_and_limits_length(self):
