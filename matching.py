@@ -99,7 +99,7 @@ def _contains_phrase(text, phrase):
         return False
     # Profile keywords are often singular while job descriptions use plurals.
     words[-1] += r"s?"
-    pattern = r"(?<![a-z0-9])" + r"\\s+".join(words) + r"(?![a-z0-9])"
+    pattern = r"(?<![a-z0-9])" + r"\s+".join(words) + r"(?![a-z0-9])"
     return re.search(pattern, text) is not None
 
 def _is_senior(title_text):
