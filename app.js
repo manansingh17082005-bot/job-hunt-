@@ -68,7 +68,8 @@ function renderJobs() {
             <div class="job-actions">
             ${url ? `<a class="apply-btn" href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">View & Apply ↗</a>` : `<span class="muted">Application link unavailable</span>`}
             <button data-action="save" data-id="${escapeHTML(id)}">${savedJobs.has(id) ? "★ Saved" : "☆ Save Job"}</button>
-            <button data-action="track" data-id="${escapeHTML(id)}">Track Application</button>
+            <button data-action="track" data-id="${escapeHTML(id)}">Add to tracker</button>
+            <button data-action="request" data-id="${escapeHTML(id)}">Request application approval</button>
             </div></article>`;
     }).join("");
 }
@@ -111,7 +112,9 @@ async function fetchJobs() {
     try {
         const params = new URLSearchParams({
             keyword: searchInput.value.trim(),
-            region: regionFilter.value
+            region: regionFilter.value,
+            roles: document.getElementById("preferredRoles")?.value || "",
+            skills: document.getElementById("preferredSkills")?.value || ""
         });
         const response = await fetch(`${API_BASE}/jobs?${params}`);
         if (!response.ok) throw new Error(`Job search failed (${response.status})`);
@@ -133,6 +136,7 @@ async function fetchJobs() {
 }
 
 findJobsBtn.addEventListener("click", fetchJobs);
+document.getElementById("savePreferencesBtn")?.addEventListener("click", fetchJobs);
 searchInput.addEventListener("input", renderJobs);
 regionFilter.addEventListener("change", renderJobs);
 sortFilter.addEventListener("change", renderJobs);
@@ -144,8 +148,27 @@ jobList.addEventListener("click", async event => {
     if (!job) return;
     const id = String(job.id);
     try {
+        if (button.dataset.action === "request") {
+            const response = await fetch(`${API_BASE}/approvals`, {
+                method: "POST", headers: {"Content-Type":"application/json"},
+                body: JSON.stringify({
+                    action: "Job application submission",
+                    job_title: job.title || "Untitled",
+                    company: job.company || "",
+                    destination: job.url || "",
+                    details: "Review this job and the application information before submitting. This request does not submit anything automatically."
+                })
+            });
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.detail || "Could not create approval request.");
+            alert(result.approval.notification_status === "sent"
+                ? "Approval email sent. Nothing has been submitted."
+                : "Approval request created, but email is not configured or delivery failed. Nothing has been submitted.");
+            await loadApprovals();
+            return;
+        }
         if (button.dataset.action === "save" || button.dataset.action === "track") {
-            const status = button.dataset.action === "save" ? "Saved" : "Applied";
+            const status = "Saved";
             const response = await fetch(`${API_BASE}/applications`, {
                 method: "POST", headers: {"Content-Type":"application/json"},
                 body: JSON.stringify({
@@ -231,6 +254,8 @@ analyzeResumeBtn.addEventListener("click", async () => {
 
 (async function init() {
     updateStats();
+    await loadApprovals();
+    await handleApprovalLink();
 
     // Load the tracker and job feed independently. A tracker/API error
     // must not prevent the dashboard from attempting job discovery.
@@ -244,3 +269,63 @@ analyzeResumeBtn.addEventListener("click", async () => {
 
     await fetchJobs();
 })();
+
+
+async function loadApprovals() {
+    const root = document.getElementById("approvalList");
+    if (!root) return;
+    try {
+        const response = await fetch(`${API_BASE}/approvals`);
+        if (!response.ok) throw new Error("Approval service unavailable.");
+        const data = await response.json();
+        const requests = data.requests || [];
+        const pending = requests.filter(x => x.status === "Pending").length;
+        document.getElementById("pendingApprovalCount").textContent = `${pending} pending`;
+        root.innerHTML = requests.length ? requests.map(item => `
+            <article class="approval-card">
+                <div class="approval-card-head">
+                    <div><h3>${escapeHTML(item.job_title)}</h3>
+                    <p>${escapeHTML(item.action)} · ${escapeHTML(item.company || "Company not specified")}</p></div>
+                    <span class="approval-status ${escapeHTML(item.status.toLowerCase())}">${escapeHTML(item.status)}</span>
+                </div>
+                <p>${escapeHTML(item.details)}</p>
+                <small>Email notification: ${escapeHTML(item.notification_status)} · Expires: ${escapeHTML(new Date(item.expires_at).toLocaleString())}</small>
+            </article>`).join("") : '<p class="muted">No approval requests yet. Use “Request application approval” on a job to create one.</p>';
+    } catch (error) {
+        root.innerHTML = `<p class="muted">${escapeHTML(error.message)}</p>`;
+    }
+}
+
+async function handleApprovalLink() {
+    const token = new URLSearchParams(location.hash.slice(1)).get("approval");
+    const notice = document.getElementById("approvalNotice");
+    if (!token || !notice) return;
+    notice.innerHTML = `
+        <div class="approval-confirm">
+            <h3>Confirm this exact external action</h3>
+            <p>Approval records your decision only. It does not submit the application.</p>
+            <div class="approval-confirm-actions">
+                <button id="approveThisRequest" class="primary-btn">Approve</button>
+                <button id="rejectThisRequest" class="secondary-btn">Reject</button>
+            </div>
+        </div>`;
+    async function decide(decision) {
+        document.querySelectorAll("#approvalNotice button").forEach(b => b.disabled = true);
+        try {
+            const response = await fetch(`${API_BASE}/approvals/resolve`, {
+                method: "POST", headers: {"Content-Type":"application/json"},
+                body: JSON.stringify({token, decision})
+            });
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.detail || "Could not record decision.");
+            notice.innerHTML = `<p class="success-message">${escapeHTML(result.message)} Status: ${escapeHTML(result.status)}.</p>`;
+            history.replaceState({}, "", location.pathname + location.search);
+            await loadApprovals();
+        } catch (error) {
+            notice.innerHTML = `<p class="error-message">${escapeHTML(error.message)}</p>`;
+        }
+    }
+    document.getElementById("approveThisRequest").addEventListener("click", () => decide("Approved"));
+    document.getElementById("rejectThisRequest").addEventListener("click", () => decide("Rejected"));
+}
+
