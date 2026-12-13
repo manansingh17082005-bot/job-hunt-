@@ -93,10 +93,14 @@ ROLE_FAMILIES = {
 
 
 def _contains_phrase(text, phrase):
-    """Match a phrase on word boundaries, including punctuation separators."""
-    phrase = re.escape(phrase.lower()).replace(r"\ ", r"\s+")
-    return re.search(r"(?<![a-z0-9])" + phrase + r"(?![a-z0-9])", text) is not None
-
+    """Match a phrase on word boundaries, allowing a simple plural 's'."""
+    words = [re.escape(part) for part in phrase.lower().split()]
+    if not words:
+        return False
+    # Profile keywords are often singular while job descriptions use plurals.
+    words[-1] += r"s?"
+    pattern = r"(?<![a-z0-9])" + r"\\s+".join(words) + r"(?![a-z0-9])"
+    return re.search(pattern, text) is not None
 
 def _is_senior(title_text):
     return any(_contains_phrase(title_text, word) for word in SENIOR_TITLE_WORDS)
