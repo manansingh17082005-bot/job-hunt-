@@ -4,7 +4,7 @@ from matching import calculate_match
 JOBICY_URL = "https://jobicy.com/api/jobs"
 ARBEITNOW_URL = "https://www.arbeitnow.com/api/job-board-api"
 
-def fetch_jobicy():
+def fetch_jobicy(preferred_roles=None, preferred_skills=None):
     response = requests.get(
         JOBICY_URL,
         params={"count": 100},
@@ -20,7 +20,7 @@ def fetch_jobicy():
         category = str(job.get("jobIndustry", "Not stated"))
 
         score, matched = calculate_match(
-            title, description, category
+            title, description, category, preferred_roles, preferred_skills
         )
 
         results.append({
@@ -40,7 +40,7 @@ def fetch_jobicy():
 
     return results
 
-def fetch_arbeitnow():
+def fetch_arbeitnow(preferred_roles=None, preferred_skills=None):
     response = requests.get(
         ARBEITNOW_URL,
         timeout=25
@@ -55,7 +55,7 @@ def fetch_arbeitnow():
         category = ", ".join(job.get("tags", []))
 
         score, matched = calculate_match(
-            title, description, category
+            title, description, category, preferred_roles, preferred_skills
         )
 
         results.append({
@@ -75,13 +75,13 @@ def fetch_arbeitnow():
 
     return results
 
-def search_jobs(keyword="", region="all"):
+def search_jobs(keyword="", region="all", preferred_roles=None, preferred_skills=None):
     all_jobs = []
     errors = []
 
     sources = [
-        ("Jobicy", fetch_jobicy),
-        ("Arbeitnow", fetch_arbeitnow)
+        ("Jobicy", lambda: fetch_jobicy(preferred_roles, preferred_skills)),
+        ("Arbeitnow", lambda: fetch_arbeitnow(preferred_roles, preferred_skills))
     ]
 
     for source_name, fetch_function in sources:
