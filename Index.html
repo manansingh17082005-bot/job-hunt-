@@ -68,15 +68,15 @@
         <div>
             <p class="eyebrow">YOUR PROFESSIONAL PROFILE</p>
             <h3>Manan Singh</h3>
-            <p>MIS · Data Analytics · Finance · AI Operations</p>
+            <p>AI Automation · Software Development · Web Development · MIS & Analytics</p>
         </div>
         <div class="skill-tags">
-            <span>Advanced Excel</span>
-            <span>Google Sheets</span>
-            <span>Power BI</span>
-            <span>SQL</span>
-            <span>Accounting</span>
-            <span>Automation</span>
+            <span>Python</span>
+            <span>FastAPI</span>
+            <span>AI Automation</span>
+            <span>JavaScript</span>
+            <span>Web Development</span>
+            <span>Excel & SQL</span>
         </div>
     </section>
 
@@ -117,6 +117,25 @@
         <div id="resumeResults" class="resume-results"></div>\n        <div id="aiReviewResult" class="resume-result-card" style="display:none;margin-top:18px;white-space:pre-wrap;line-height:1.7;"></div>
     </section>
     <!-- END RESUME ANALYZER -->
+
+    <section class="profile-panel preferences-panel">
+        <div>
+            <p class="eyebrow">MATCHING PREFERENCES</p>
+            <h3>Set your job targets</h3>
+            <p>These filters control live job matching. Edit them whenever your goals change.</p>
+        </div>
+        <div class="preference-fields">
+            <label>Preferred positions<input id="preferredRoles" value="AI Automation Developer, AI Agent Developer, Python Developer, Junior Software Developer, Web Developer, Frontend Developer, Full Stack Developer, Backend Developer, MIS Executive, MIS Analyst, Data Analyst, Business Analyst" /></label>
+            <label>Skills to match<input id="preferredSkills" value="Python, FastAPI, Ollama, LLM, AI Automation, API Integration, Workflow Automation, HTML, CSS, JavaScript, React, Git, GitHub, Excel, Google Sheets, Power BI, SQL, Data Analysis" /></label>
+            <button id="savePreferencesBtn" class="primary-btn" type="button">Save & refresh matches</button>
+        </div>
+    </section>
+
+    <section class="tracker-section">
+        <div class="section-heading"><div><p class="eyebrow">SAFE APPLICATION WORKFLOW</p><h2>Approval center</h2><p>Review every external action before anything is sent.</p></div><span class="feed-status" id="pendingApprovalCount">0 pending</span></div>
+        <div id="approvalNotice"></div>
+        <div id="approvalList" class="tracker-list"><p class="muted">No approval requests yet.</p></div>
+    </section>
 
   <section class="jobs-section">
         <div class="section-heading">
