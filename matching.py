@@ -12,12 +12,12 @@ ROLE_KEYWORDS = [
     "accounts executive", "accounting executive", "junior accountant",
     "accounts assistant", "finance executive", "finance associate",
     "accounting associate", "operations analyst", "data operations",
-    "ai operations", "ai operations associate", "reporting analyst",
+    "ai operations", "ai operations associate", "reporting analyst", "ai automation developer", "ai developer", "python developer", "junior software developer", "software developer", "web developer", "frontend developer", "full stack developer", "backend developer", "automation engineer", "ai agent developer",
     "reporting executive", "business operations analyst"
 ]
 
 SKILL_KEYWORDS = [
-    "excel", "advanced excel", "google sheets", "power bi", "sql",
+    "excel", "advanced excel", "google sheets", "power bi", "sql", "python", "fastapi", "javascript", "html", "css", "react", "ollama", "llm", "api integration", "rest api", "workflow automation", "git", "github",
     "data analysis", "data cleaning", "dashboard", "reporting",
     "accounting", "bookkeeping", "gst", "tds", "invoice",
     "financial reporting", "crm", "automation", "artificial intelligence", "ai tools"
@@ -31,6 +31,18 @@ SENIOR_TITLE_WORDS = [
 # Broader title equivalents for the exact roles selected in the dashboard.
 # These are intentionally title/category patterns, not description keywords.
 ROLE_FAMILIES = {
+    "ai automation developer": ("ai automation developer", "automation developer", "ai developer", "ai engineer", "ai agent developer", "llm engineer", "automation engineer", "workflow automation developer"),
+    "ai developer": ("ai developer", "ai engineer", "ai automation developer", "ai agent developer", "llm engineer", "machine learning engineer"),
+    "python developer": ("python developer", "python engineer", "backend developer", "software developer", "software engineer", "api developer"),
+    "junior software developer": ("software developer", "software engineer", "junior developer", "application developer", "backend developer", "python developer"),
+    "software developer": ("software developer", "software engineer", "application developer", "backend developer", "python developer", "full stack developer"),
+    "web developer": ("web developer", "website developer", "frontend developer", "front end developer", "full stack developer", "full-stack developer"),
+    "frontend developer": ("frontend developer", "front end developer", "web developer", "javascript developer", "ui developer"),
+    "full stack developer": ("full stack developer", "full-stack developer", "web developer", "software developer", "application developer"),
+    "backend developer": ("backend developer", "back-end developer", "python developer", "software developer", "api developer"),
+    "automation engineer": ("automation engineer", "automation developer", "ai automation", "workflow automation", "rpa developer"),
+    "ai agent developer": ("ai agent developer", "ai automation developer", "llm engineer", "ai developer", "automation engineer"),
+
     "mis": (
         "mis", "management information", "reporting analyst",
         "reporting executive", "business reporting", "data reporting"
