@@ -387,3 +387,15 @@ async function handleApprovalLink() {
     document.getElementById("rejectThisRequest").addEventListener("click", () => decide("Rejected"));
 }
 
+
+const prepBtn=document.getElementById("prepareApplicationBtn");
+prepBtn?.addEventListener("click",async()=>{
+ const status=document.getElementById("applicationAssistantStatus"),out=document.getElementById("applicationAssistantResults");
+ const profile={full_name:document.getElementById("appFullName").value.trim(),email:document.getElementById("appEmail").value.trim(),phone:document.getElementById("appPhone").value.trim(),city:document.getElementById("appCity").value.trim(),country:document.getElementById("appCountry").value.trim(),linkedin:document.getElementById("appLinkedIn").value.trim(),portfolio:document.getElementById("appPortfolio").value.trim()};
+ const url=document.getElementById("applicationUrl").value.trim();
+ if(!url||(!profile.full_name&&!profile.email&&!profile.phone)){status.textContent="Enter the application URL and at least your name, email or phone.";return;}
+ prepBtn.disabled=true;status.textContent="Opening the application page...";
+ try{const r=await fetch(API_BASE+"/application-assistant/prepare",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url,profile})});const d=await r.json();if(!r.ok)throw new Error(d.detail||"Could not prepare form.");status.textContent=d.message;out.innerHTML="<div class='resume-result-card'><h3>"+escapeHTML(d.title)+"</h3><p>"+d.filled_count+" fields filled · "+d.skipped_count+" need manual review.</p><p>Review the visible browser. Complete uploads and screening questions yourself, then submit manually.</p></div>";}
+ catch(e){status.textContent=e.message;}finally{prepBtn.disabled=false;}
+});
+document.getElementById("closeApplicationBrowserBtn")?.addEventListener("click",async()=>{const s=document.getElementById("applicationAssistantStatus");try{const r=await fetch(API_BASE+"/application-assistant/close",{method:"POST"});if(!r.ok)throw new Error("Unable to close browser.");s.textContent="Application browser closed.";}catch(e){s.textContent=e.message;}});
