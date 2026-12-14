@@ -38,7 +38,7 @@ ROLE_FAMILIES = {
     "software developer": ("software developer", "software engineer", "application developer", "backend developer", "python developer", "full stack developer"),
     "web developer": ("web developer", "website developer", "frontend developer", "front end developer", "full stack developer", "full-stack developer"),
     "frontend developer": ("frontend developer", "front end developer", "web developer", "javascript developer", "ui developer"),
-    "full stack developer": ("full stack developer", "full-stack developer", "web developer", "software developer", "application developer"),
+    "full stack developer": ("full stack developer", "full-stack developer", "full stack engineer", "full-stack engineer", "web developer", "software developer", "application developer"),
     "backend developer": ("backend developer", "back-end developer", "python developer", "software developer", "api developer"),
     "automation engineer": ("automation engineer", "automation developer", "ai automation", "workflow automation", "rpa developer"),
     "ai agent developer": ("ai agent developer", "ai automation developer", "llm engineer", "ai developer", "automation engineer"),
