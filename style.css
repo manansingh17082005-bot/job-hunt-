@@ -658,3 +658,8 @@ footer p {
     .loading-spinner { animation: none; }
     .job-card, .primary-btn { transition: none; }
 }
+
+#applicationAssistant .preference-fields{max-width:760px;margin:18px auto}
+#applicationAssistant .preference-fields input{width:100%;box-sizing:border-box}
+#applicationAssistant .secondary-btn{margin:10px;padding:11px 16px;border:1px solid var(--border);border-radius:8px;background:transparent;color:var(--text);cursor:pointer}
+#applicationAssistant button:disabled{opacity:.6;cursor:wait}
