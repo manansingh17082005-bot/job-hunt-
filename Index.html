@@ -131,6 +131,24 @@
         </div>
     </section>
 
+<section class="resume-section" id="applicationAssistant">
+<div class="section-heading"><div><p class="eyebrow">ASSISTED APPLICATION</p><h2>Application form assistant</h2><p>Open supported company and ATS forms, prefill confirmed details, then review and submit manually.</p></div></div>
+<div class="resume-upload-card">
+<label for="applicationUrl">HTTPS application URL</label><input id="applicationUrl" type="url" placeholder="https://boards.greenhouse.io/..." style="display:block;width:min(680px,100%);margin:8px auto;padding:12px;">
+<div class="preference-fields">
+<label>Full name<input id="appFullName" placeholder="Your full legal name"></label>
+<label>Email<input id="appEmail" type="email" placeholder="you@example.com"></label>
+<label>Phone<input id="appPhone" type="tel" placeholder="+91..."></label>
+<label>City<input id="appCity" placeholder="Your city"></label>
+<label>Country<input id="appCountry" value="India"></label>
+<label>LinkedIn URL<input id="appLinkedIn" placeholder="https://linkedin.com/in/..."></label>
+<label>Portfolio / GitHub<input id="appPortfolio" placeholder="https://github.com/..."></label>
+</div>
+<button id="prepareApplicationBtn" class="primary-btn" type="button">Open page & fill matching fields</button>
+<button id="closeApplicationBrowserBtn" class="secondary-btn" type="button">Close browser</button>
+<p id="applicationAssistantStatus" class="muted" role="status">No application page opened.</p><div id="applicationAssistantResults"></div>
+</div></section>
+
     <section class="tracker-section">
         <div class="section-heading"><div><p class="eyebrow">SAFE APPLICATION WORKFLOW</p><h2>Approval center</h2><p>Review every external action before anything is sent.</p></div><span class="feed-status" id="pendingApprovalCount">0 pending</span></div>
         <div id="approvalNotice"></div>
