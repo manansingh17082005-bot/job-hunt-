@@ -621,3 +621,40 @@ footer p {
 .success-message { color:var(--green); padding:12px 0; }
 .error-message { color:#ff9292; padding:12px 0; }
 @media(max-width:650px) { .approval-card-head { flex-direction:column; } }
+
+
+/* Discovery loading state */
+.loading-state {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    padding: 46px 18px;
+    text-align: center;
+    color: var(--muted);
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+}
+.loading-state h3 { color: var(--text); font-size: 16px; }
+.loading-state p { max-width: 520px; font-size: 12px; line-height: 1.6; }
+.loading-spinner {
+    width: 30px;
+    height: 30px;
+    border: 3px solid var(--border);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: jobhunt-spin .8s linear infinite;
+}
+@keyframes jobhunt-spin { to { transform: rotate(360deg); } }
+.job-description {
+    display: -webkit-box;
+    -webkit-line-clamp: 6;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}
+.primary-btn:disabled { opacity: .65; cursor: wait; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+    .loading-spinner { animation: none; }
+    .job-card, .primary-btn { transition: none; }
+}
