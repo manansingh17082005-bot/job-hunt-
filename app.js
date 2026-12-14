@@ -7,6 +7,8 @@ const sortFilter = document.getElementById("sortFilter");
 let allJobs = [];
 let savedJobs = new Set();
 let applications = {};
+let activeJobsController = null;
+let jobsRequestNumber = 0;
 
 function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -106,9 +108,21 @@ function renderTracker() {
 }
 
 async function fetchJobs() {
+    const requestNumber = ++jobsRequestNumber;
+    if (activeJobsController) activeJobsController.abort();
+    activeJobsController = new AbortController();
+
     findJobsBtn.disabled = true;
     findJobsBtn.textContent = "Searching...";
-    document.getElementById("feedStatus").textContent = "Connecting...";
+    const status = document.getElementById("feedStatus");
+    status.textContent = "Searching job sources...";
+    jobList.innerHTML = `
+        <div class="loading-state">
+            <div class="loading-spinner"></div>
+            <h3>Searching across job sources</h3>
+            <p>Collecting listings and matching them to your preferences. This may take a few seconds.</p>
+        </div>`;
+
     try {
         const params = new URLSearchParams({
             keyword: searchInput.value.trim(),
@@ -116,23 +130,43 @@ async function fetchJobs() {
             roles: document.getElementById("preferredRoles")?.value || "",
             skills: document.getElementById("preferredSkills")?.value || ""
         });
-        const response = await fetch(`${API_BASE}/jobs?${params}`);
-        if (!response.ok) throw new Error(`Job search failed (${response.status})`);
+        const response = await fetch(`${API_BASE}/jobs?${params}`, {
+            signal: activeJobsController.signal,
+            headers: { "Accept": "application/json" }
+        });
+        if (!response.ok) {
+            let detail = "";
+            try { detail = (await response.json()).detail || ""; } catch (_) {}
+            throw new Error(detail || `Job search failed (${response.status})`);
+        }
         const data = await response.json();
+        if (requestNumber !== jobsRequestNumber) return;
         allJobs = Array.isArray(data.jobs) ? data.jobs : [];
         const sources = data.sources_checked || [];
-        document.getElementById("feedStatus").textContent = allJobs.length + " matches · " + sources.length + " sources checked";
-        document.getElementById("feedStatus").title = sources.length ? "Sources: " + sources.join(", ") : "No job sources responded.";
+        const fetched = Number(data.total_fetched || 0);
+        status.textContent = `${allJobs.length} matches · ${fetched} fetched · ${sources.length} sources`;
+        status.title = sources.length ? "Sources: " + sources.join(", ") : "No job sources responded.";
         renderJobs();
         updateStats();
-        if (data.source_errors?.length) console.warn("Job feed errors:", data.source_errors);
+        if (data.source_errors?.length) {
+            console.warn("Job feed errors:", data.source_errors);
+            status.title += " | Issues: " + data.source_errors.join(" | ");
+        }
+        if (!allJobs.length) {
+            const reason = data.source_errors?.length
+                ? "Some job sources could not be reached. Try again shortly or review the source status."
+                : "Sources responded, but no listings matched these role preferences. Try adding related job titles or broadening your skills.";
+            jobList.innerHTML = `<div class="empty-state"><h3>No relevant jobs found yet.</h3><p>${escapeHTML(reason)}</p></div>`;
+        }
     } catch (error) {
-        document.getElementById("feedStatus").textContent = "Connection failed";
-        jobList.innerHTML = `<div class="empty-state"><h3>Unable to connect.</h3>
-            <p>${escapeHTML(error.message)}. Make sure the backend is running.</p></div>`;
+        if (error.name === "AbortError" || requestNumber !== jobsRequestNumber) return;
+        status.textContent = "Search failed";
+        jobList.innerHTML = `<div class="empty-state"><h3>Unable to complete job search.</h3><p>${escapeHTML(error.message)}. Check that the backend is running, then try again.</p></div>`;
     } finally {
-        findJobsBtn.disabled = false;
-        findJobsBtn.textContent = "Discover Jobs";
+        if (requestNumber === jobsRequestNumber) {
+            findJobsBtn.disabled = false;
+            findJobsBtn.textContent = "Discover Jobs";
+        }
     }
 }
 
