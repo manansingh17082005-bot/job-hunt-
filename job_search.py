@@ -20,8 +20,8 @@ ADZUNA_URL = "https://api.adzuna.com/v1/api/jobs"
 
 SESSION = requests.Session()
 SESSION.headers.update({"User-Agent": "JOBHUNT-AI/1.0 (personal job discovery tool)", "Accept": "application/json"})
-TIMEOUT = 12
-MAX_ARBEITNOW_PAGES = 3
+TIMEOUT = 10
+MAX_ARBEITNOW_PAGES = 2
 REQUEST_HEADERS = {"User-Agent": "JOBHUNT-AI/1.1 (personal job discovery tool)", "Accept": "application/json"}
 
 
