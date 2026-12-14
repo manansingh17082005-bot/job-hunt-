@@ -8,6 +8,7 @@ from ai_engine import review_resume
 from job_search import search_jobs
 from database import init_db, list_applications, upsert_application, update_application, delete_application
 from application import ApplicationCreate, ApplicationUpdate
+from application_assistant import prepare_application, close_browser
 from approvals import (
     init_approval_db, ApprovalCreate, ApprovalDecision,
     create_approval_request, list_approval_requests, resolve_approval
@@ -123,3 +124,18 @@ def decide_approval(payload: ApprovalDecision):
         return resolve_approval(payload.token, payload.decision)
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error))
+
+
+@app.post("/application-assistant/prepare")
+def application_assistant_prepare(payload: dict):
+    try:
+        profile=payload.get("profile") or {}
+        if not isinstance(profile,dict): raise ValueError("Profile must be an object.")
+        return prepare_application(str(payload.get("url","")),profile)
+    except ValueError as e: raise HTTPException(status_code=400,detail=str(e))
+    except RuntimeError as e: raise HTTPException(status_code=503,detail=str(e))
+    except Exception as e: raise HTTPException(status_code=502,detail=f"Could not prepare application: {str(e)[:250]}")
+
+@app.post("/application-assistant/close")
+def application_assistant_close():
+    return close_browser()
