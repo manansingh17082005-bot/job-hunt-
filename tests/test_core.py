@@ -24,6 +24,18 @@ class MatchingTests(unittest.TestCase):
         self.assertIn("excel", skills)
         self.assertNotIn("sql", skills)
 
+    def test_software_and_ai_roles_match(self):
+        cases = [
+            ("AI Automation Developer", "Build Python agents and API workflows.", ["AI Automation Developer"]),
+            ("Python Backend Developer", "Build REST APIs with FastAPI.", ["Python Developer"]),
+            ("Frontend Developer", "Build web interfaces with JavaScript.", ["Web Developer"]),
+            ("Full Stack Engineer", "Develop frontend and backend web applications.", ["Full Stack Developer"]),
+        ]
+        for title, description, roles in cases:
+            with self.subTest(title=title):
+                score, _ = calculate_match(title, description, "Software Development", roles, ["python", "javascript", "api"])
+                self.assertGreater(score, 0)
+
     def test_unrelated_role_is_not_matched(self):
         score, skills = calculate_match(
             "Graphic Designer", "Create visual assets.",
@@ -78,6 +90,8 @@ class MatchingTests(unittest.TestCase):
 class JobNormalizationTests(unittest.TestCase):
     def test_clean_collapses_whitespace_and_limits_length(self):
         self.assertEqual(_clean("  Data\n  Analyst  "), "Data Analyst")
+        self.assertEqual(_clean("<h2>Role</h2><p>Build &amp; test APIs.</p>"), "Role Build & test APIs.")
+        self.assertNotIn("<p>", _clean("&lt;p&gt;Readable description&lt;/p&gt;"))
         self.assertEqual(_clean("abcdef", limit=3), "abc")
 
     def test_job_is_normalized_and_scored(self):
