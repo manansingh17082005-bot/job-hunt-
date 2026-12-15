@@ -15,8 +15,9 @@ function escapeHTML(value) {
 }
 
 function isRemote(job) {
-    return /\bremote\b|\bwork from home\b|\bwfh\b|\bfully distributed\b/i
-        .test(`${job.location || ""} ${job.description || ""}`);
+    return job.remote === true ||
+        /\\bremote\\b|\\bwork from home\\b|\\bwfh\\b|\\bfully distributed\\b|\\bworldwide\\b|\\banywhere\\b/i
+            .test(`${job.location || ""} ${job.description || ""}`);
 }
 
 function updateStats() {
