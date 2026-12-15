@@ -1,8 +1,26 @@
 ROLE_KEYWORDS = [
+    # AI, Python and automation roles
+    "junior ai engineer",
+    "ai engineer",
+    "ai automation",
+    "ai automation developer",
+    "automation developer",
+    "automation engineer",
+    "python developer",
+    "python engineer",
+    "junior python developer",
+    "llm engineer",
+    "generative ai",
+    "ai agent",
+    "backend developer",
+    "junior software developer",
+    "software developer",
+    # Data, MIS and business roles
     "mis analyst",
     "mis executive",
     "mis",
     "data analyst",
+    "junior data analyst",
     "business analyst",
     "financial analyst",
     "finance analyst",
@@ -20,10 +38,20 @@ ROLE_KEYWORDS = [
     "ai operations associate",
     "reporting analyst",
     "reporting executive",
-    "business operations analyst"
+    "business operations analyst",
 ]
 
 SKILL_KEYWORDS = [
+    "python",
+    "fastapi",
+    "rest api",
+    "api integration",
+    "ollama",
+    "llm",
+    "generative ai",
+    "prompt engineering",
+    "workflow automation",
+    "process automation",
     "excel",
     "advanced excel",
     "google sheets",
@@ -42,7 +70,7 @@ SKILL_KEYWORDS = [
     "crm",
     "automation",
     "artificial intelligence",
-    "ai tools"
+    "ai tools",
 ]
 
 SENIOR_TITLE_WORDS = [
@@ -55,39 +83,36 @@ SENIOR_TITLE_WORDS = [
     "vp ",
     "chief ",
     "lead engineer",
-    "engineering manager"
+    "engineering manager",
+    "team lead",
 ]
+
 
 def calculate_match(title, description, category=""):
     title_text = (title or "").lower()
     category_text = (category or "").lower()
     description_text = (description or "").lower()
 
-    # Reject clearly senior roles based on the job title
+    # Avoid clearly senior opportunities for an early-career applicant.
     if any(word in title_text for word in SENIOR_TITLE_WORDS):
         return 0, []
 
-    # Require a relevant job title or category
-    role_text = title_text + " " + category_text
-
+    role_text = f"{title_text} {category_text}"
     matched_roles = [
         role for role in ROLE_KEYWORDS
         if role in role_text
     ]
-
     if not matched_roles:
         return 0, []
 
-    # Match skills against the job description and title
-    full_text = title_text + " " + description_text
-
+    full_text = f"{title_text} {description_text}"
     matched_skills = [
         skill for skill in SKILL_KEYWORDS
         if skill in full_text
     ]
 
-    # Scoring: role relevance + evidence of matching skills
-    score = 50 + min(45, len(matched_skills) * 7)
+    # This is a transparent keyword-fit estimate, not an AI or ATS score.
+    score = 45 + min(45, len(matched_skills) * 5)
 
     junior_terms = [
         "junior",
@@ -96,12 +121,14 @@ def calculate_match(title, description, category=""):
         "graduate",
         "associate",
         "assistant",
+        "intern",
+        "internship",
         "0-2 years",
-        "1-2 years"
+        "1-2 years",
+        "0 to 2 years",
     ]
-
     if any(term in title_text or term in description_text
            for term in junior_terms):
-        score += 5
+        score += 10
 
     return min(score, 100), matched_skills
